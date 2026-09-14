@@ -52,6 +52,8 @@ GO
             06/10/2026                              3) Added procedure usp_upd_emp_employment call to update SmartStream Employee Employment table
     2.0.00  07/23/2026  CJP                     - Phase I TCIG Changes
                                                     1) Removed default 'x' from variable @v_EMPTY_SPACE
+            09/14/2026                              2) Updated bad error messages to include 'bypassing record' in the description for clarity
+
 ************************************************************************************/
 
 CREATE PROCEDURE dbo.usp_ins_pay_group
@@ -258,7 +260,7 @@ BEGIN
                             , @p_pay_element_id     = @v_EMPTY_SPACE
                             , @p_msg_p1             = @v_EMPTY_SPACE
                             , @p_msg_p2             = @v_EMPTY_SPACE
-                            , @p_msg_desc           = 'Invalid Effective Date'
+                            , @p_msg_desc           = 'Invalid Effective Date - bypassing record.'
                             , @p_activity_status    = @v_ACTIVITY_STATUS_BAD
                             , @p_activity_date      = @p_activity_date
                             , @p_audit_id           = @aud_id
@@ -304,7 +306,7 @@ BEGIN
                             , @p_pay_element_id     = @v_EMPTY_SPACE
                             , @p_msg_p1             = @v_EMPTY_SPACE
                             , @p_msg_p2             = @v_EMPTY_SPACE
-                            , @p_msg_desc           = 'Invalid employee id.'
+                            , @p_msg_desc           = 'Invalid employee id - bypassing record.'
                             , @p_activity_status    = @v_ACTIVITY_STATUS_BAD
                             , @p_activity_date      = @p_activity_date
                             , @p_audit_id           = @aud_id
@@ -454,7 +456,7 @@ BEGIN
                             , @p_pay_element_id     = @v_EMPTY_SPACE
                             , @p_msg_p1             = @w_msg_text_2
                             , @p_msg_p2             = @pay_group_id
-                            , @p_msg_desc           = 'New effective date must be greater than current employee employment effective date.'
+                            , @p_msg_desc           = 'New effective date must be greater than current employee employment effective date - bypassing record.'
                             , @p_activity_status    = @v_ACTIVITY_STATUS_BAD
                             , @p_activity_date      = @p_activity_date
                             , @p_audit_id           = @aud_id

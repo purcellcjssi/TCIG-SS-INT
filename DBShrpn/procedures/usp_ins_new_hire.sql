@@ -63,6 +63,7 @@ GO
                                                     7) Remove labor group code update
             08/11/2026  CJP                         8) Added email address to interface and audit tables
             09/01/2026  CJP                         9) Removed GOSL salary defaults
+                                                    10) Updated bad error messages to include 'bypassing record' in the description for clarity
 
 ************************************************************************************/
 
@@ -431,7 +432,7 @@ BEGIN
                             , @p_pay_element_id     = @v_EMPTY_SPACE
                             , @p_msg_p1             = @v_EMPTY_SPACE
                             , @p_msg_p2             = @v_EMPTY_SPACE
-                            , @p_msg_desc           = 'Employee id already exists'
+                            , @p_msg_desc           = 'Employee id already exists - bypassing record.'
                             , @p_activity_status    = @v_ACTIVITY_STATUS_BAD
                             , @p_activity_date      = @p_activity_date
                             , @p_audit_id           = @aud_id
@@ -541,7 +542,7 @@ BEGIN
                             , @p_emp_id             = @emp_id
                             , @p_eff_date           = @eff_date
                             , @p_pay_element_id     = @v_EMPTY_SPACE
-                            , @p_msg_p1             = @v_EMPTY_SPACE
+                            , @p_msg_p1             = @national_id
                             , @p_msg_p2             = @v_EMPTY_SPACE
                             , @p_msg_desc           = 'National ID already in use - defaulting to ''99999'''
                             , @p_activity_status    = @v_ACTIVITY_STATUS_WARNING
@@ -849,7 +850,7 @@ BEGIN
                             , @p_pay_element_id     = @v_EMPTY_SPACE
                             , @p_msg_p1             = @v_EMPTY_SPACE
                             , @p_msg_p2             = @v_EMPTY_SPACE
-                            , @p_msg_desc           = 'Invalid Effective Date'
+                            , @p_msg_desc           = 'Invalid Effective Date - bypassing record.'
                             , @p_activity_status    = @v_ACTIVITY_STATUS_BAD
                             , @p_activity_date      = @p_activity_date
                             , @p_audit_id           = @aud_id
@@ -883,7 +884,7 @@ BEGIN
                             , @p_pay_element_id     = @v_EMPTY_SPACE
                             , @p_msg_p1             = 'Birth date value was not able to be converted to a valid date.'
                             , @p_msg_p2             = ''
-                            , @p_msg_desc           = 'Invalid Birth Date'
+                            , @p_msg_desc           = 'Invalid Birth Date - bypassing record.'
                             , @p_activity_status    = @v_ACTIVITY_STATUS_BAD
                             , @p_activity_date      = @p_activity_date
                             , @p_audit_id           = @aud_id
