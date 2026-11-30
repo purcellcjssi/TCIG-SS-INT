@@ -474,7 +474,7 @@ BEGIN
                             , @p_msg_p1             = @v_EMPTY_SPACE
                             , @p_msg_p2             = @v_EMPTY_SPACE
                             , @p_msg_desc           = 'Invalid Employer id - bypassing record.'
-                            , @p_activity_status    = @v_ACTIVITY_STATUS_WARNING
+                            , @p_activity_status    = @v_ACTIVITY_STATUS_BAD
                             , @p_activity_date      = @p_activity_date
                             , @p_audit_id           = @aud_id
 

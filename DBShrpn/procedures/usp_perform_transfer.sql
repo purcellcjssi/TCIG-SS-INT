@@ -723,7 +723,7 @@ BEGIN
                     FROM DBSCOMMON.dbo.message_master t
                     WHERE (t.msg_id = @msg_id)
 
-                    SET @w_msg_text = 'New employer, ' + @empl_id + ', does not have an associated tax entity. Employee cannot be transferred - bypassing record.'
+                    SET @w_msg_text = 'New employer, ' + RTRIM(@empl_id) + ', does not have an associated tax entity. Employee cannot be transferred - bypassing record.'
 
                     -- Historical Message for reporting purpose
                     EXEC DBShrpn.dbo.usp_ins_ghr_historical_message

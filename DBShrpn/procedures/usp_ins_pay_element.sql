@@ -727,7 +727,7 @@ BEGIN
                             , @p_msg_p1             = @end_date
                             , @p_msg_p2             = ''
                             , @p_msg_desc           = 'The stop date must be greater or equal to the employee pay element effective date - Defaulting effective date to stop date.'
-                            , @p_activity_status    = @V_ACTIVITY_STATUS_WARNING
+                            , @p_activity_status    = @v_ACTIVITY_STATUS_WARNING
                             , @p_activity_date      = @p_activity_date
                             , @p_audit_id           = @aud_id
 
