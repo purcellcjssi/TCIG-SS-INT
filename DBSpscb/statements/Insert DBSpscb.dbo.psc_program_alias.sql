@@ -12,7 +12,7 @@ BEGIN
 
 
   DELETE FROM dbo.psc_program_alias
-  WHERE (psc_program_alias IN ('AUDITBNK'
+  WHERE (psc_key IN ('AUDITBNK'
                               , 'AUDITRPT'
                               , 'DOWNLOAD'
                               , 'EVENT'
@@ -45,7 +45,7 @@ BEGIN
   , (N'SENDAUDIT'	   , @v_path + N'SendAudit.bat'		   , N'', N'', 0, N'DBS'		, N'PUBLIC', 0)
   , (N'SENDFILE'	   , @v_path + N'SENDFILE.bat'			 , N'', N'', 0, N'JGROSS' , N'PUBLIC', 0)
   , (N'UPDBANK' 	   , @v_path + N'UPDBANK.bat'			   , N'', N'', 0, N'DBS'		, N'PUBLIC', 0)
-  , (N'UPLOAD'  	   , @v_path + N'UPLOAD_GOSL.bat'	   , N'', N'', 0, N'JGROSS' , N'PUBLIC', 0)
+  , (N'UPLOAD'  	   , @v_path + N'UPLOAD.bat'	       , N'', N'', 0, N'JGROSS' , N'PUBLIC', 0)
 	, (N'RENAMEPAYSLIP', @v_path + 'PayslipDateStamp.bat', N'', N'', 0, N'DBS'    , N'PUBLIC', 0)
 	, (N'UPLOADPAYSLIP', @v_path + 'UploadPayslip.bat'   , N'', N'', 0, N'DBS'    , N'PUBLIC', 0);
 

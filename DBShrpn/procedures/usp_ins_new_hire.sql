@@ -310,7 +310,6 @@ BEGIN
 
         END
 
-
         SET @v_step_position = 'Declaring cursor crsrHR'
 
         -- Loop through ghr_employee_events_temp to populate error message log entry

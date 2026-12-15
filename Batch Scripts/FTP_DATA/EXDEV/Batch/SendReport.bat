@@ -1,4 +1,4 @@
-@echo off
+::@echo off
 
 :: This enables delayed expansion, which is necessary for variable manipulation within a for loop
 setlocal enabledelayedexpansion
@@ -39,10 +39,27 @@ SET "csv_extension=.csv"
 
 SET "string_to_replace=_%timestamp%"
 
-:: Loop through all files in directory
-FOR %%a IN (*.*) DO (
+:: Loop through .PRN files in directory
+FOR %%a IN (*.PRN) DO (
 
-   SET "old_filename=%%a"   :: get full file name with extension
+   SET "old_filename=%%a"   
+:: get full file name with extension
+   SET "extension=%%~xa"
+
+   IF /i "!extension!"=="%tab_extension%" (
+      REN "%%a" "!old_filename:%tab_extension%=%string_to_replace%%txt_extension%!"
+
+   ) ELSE IF /i "!extension!"=="%prn_extension%" (
+         REN "%%a" "!old_filename:%prn_extension%=%string_to_replace%%csv_extension%!"
+   )
+
+)
+
+:: Loop through .TAB files in directory
+FOR %%a IN (*.TAB) DO (
+
+   SET "old_filename=%%a"   
+:: get full file name with extension
    SET "extension=%%~xa"
 
    IF /i "!extension!"=="%tab_extension%" (

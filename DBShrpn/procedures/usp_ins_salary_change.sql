@@ -62,123 +62,102 @@ BEGIN
 
     SET NOCOUNT ON
 
-    DECLARE @v_step_position                    varchar(255)        = 'Begin Procedure'
-    DECLARE @v_single_quote						char(01)            = char(39)
+    DECLARE @v_step_position                        varchar(255)        = 'Begin Procedure'
+    DECLARE @v_single_quote						    char(01)            = char(39)
+    DECLARE @v_ret_val                              int                 = 0
 
-    DECLARE @v_END_OF_TIME_DATE                 datetime            = '29991231'
-    DECLARE @v_BAD_DATE_INDICATOR               datetime            = '99991231'    -- value used to populate datetime column with value from HCM that is not a valid date after conversion
+    DECLARE @v_END_OF_TIME_DATE                     datetime            = '29991231'
+    DECLARE @v_BAD_DATE_INDICATOR                   datetime            = '99991231'    -- value used to populate datetime column with value from HCM that is not a valid date after conversion
 
-    DECLARE @v_EMPTY_SPACE                      char(01)            = ''
+    DECLARE @v_EMPTY_SPACE                          char(01)            = ''
 
-    DECLARE @v_EVENT_ID_NEW_HIRE                char(2)             = '01'
-    DECLARE @v_EVENT_ID_SALARY_CHANGE           char(2)             = '02'
-    DECLARE @v_EVENT_ID_TRANSFER                char(2)             = '03'
-    DECLARE @v_EVENT_ID_NAME_CHANGE             char(2)             = '04'
-    DECLARE @v_EVENT_ID_STATUS_CHANGE           char(2)             = '05'
-    DECLARE @v_EVENT_ID_PAY_ELE                 char(2)             = '06'
-    DECLARE @v_EVENT_ID_PAY_GROUP               char(2)             = '08'
-    DECLARE @v_EVENT_ID_LABOR_GROUP             char(2)             = '09'
-    DECLARE @v_EVENT_ID_POSITION_TITLE          char(2)             = '10'
+    DECLARE @v_EVENT_ID_NEW_HIRE                    char(2)             = '01'
+    DECLARE @v_EVENT_ID_SALARY_CHANGE               char(2)             = '02'
+    DECLARE @v_EVENT_ID_TRANSFER                    char(2)             = '03'
+    DECLARE @v_EVENT_ID_NAME_CHANGE                 char(2)             = '04'
+    DECLARE @v_EVENT_ID_STATUS_CHANGE               char(2)             = '05'
+    DECLARE @v_EVENT_ID_PAY_ELE                     char(2)             = '06'
+    DECLARE @v_EVENT_ID_PAY_GROUP                   char(2)             = '08'
+    DECLARE @v_EVENT_ID_LABOR_GROUP                 char(2)             = '09'
+    DECLARE @v_EVENT_ID_POSITION_TITLE              char(2)             = '10'
 
-    DECLARE @v_ACTIVITY_STATUS_GOOD             char(2)             = '00'
-    DECLARE @v_ACTIVITY_STATUS_WARNING          char(2)             = '01'
-    DECLARE @v_ACTIVITY_STATUS_BAD              char(2)             = '02'
+    DECLARE @v_ACTIVITY_STATUS_GOOD                 char(2)             = '00'
+    DECLARE @v_ACTIVITY_STATUS_WARNING              char(2)             = '01'
+    DECLARE @v_ACTIVITY_STATUS_BAD                  char(2)             = '02'
 
-    DECLARE @v_ASSIGNED_TO_CODE                 char(01)            = 'P'
-    DECLARE @v_ORGANIZATION_CHART_NAME          varchar(64)         = 'HRGOSL'  -- Wrong value in file
-    DECLARE @v_ORGANIZATION_GROUP_ID            float               = 5         -- In file but can I trust it?
+    DECLARE @v_ASSIGNED_TO_CODE                     char(01)            = 'P'
+    DECLARE @v_ORGANIZATION_CHART_NAME              varchar(64)         = 'HRGOSL'  -- Wrong value in file
+    DECLARE @v_ORGANIZATION_GROUP_ID                float               = 5         -- In file but can I trust it?
 
-    --DECLARE @v_STANDARD_DAILY_WORK_HRS          float               = 8.0       -- Correct for GOSL?
-    DECLARE @v_SHIFT_DIFFERENTIAL_STATUS_CODE   char(02)            = '99'      -- Correct for GOSL?
-	--DECLARE @v_PAY_BASIS_CODE					char(01)			= '9'    -- 9 = Not Applicable  -- 10/29/2025 looking up current value to bring forward
-    --DECLARE @v_POSITION_OVERTIME_STATUS_CODE    char(02)            = '99'
 
-    DECLARE @ErrorNumber                        varchar(10)
-    DECLARE @ErrorMessage                       nvarchar(4000)
-    DECLARE @ErrorSeverity                      int
-    DECLARE @ErrorState                         int
+    DECLARE @v_SHIFT_DIFFERENTIAL_STATUS_CODE       char(02)            = '99'      -- Correct for GOSL?
 
-    DECLARE @v_ret_val                          int = 0
+    DECLARE @ErrorNumber                            varchar(10)
+    DECLARE @ErrorMessage                           nvarchar(4000)
+    DECLARE @ErrorSeverity                          int
+    DECLARE @ErrorState                             int
 
-    DECLARE @w_msg_text                         varchar(255)
-    DECLARE @w_msg_text_2                       varchar(255)
-    DECLARE @w_msg_text_3                       varchar(255)
-    DECLARE @w_severity_cd                      tinyint
-    DECLARE @w_fatal_error                      bit     = 0         --char(01)
+    DECLARE @w_msg_text                             varchar(255)
+    DECLARE @w_msg_text_2                           varchar(255)
+    DECLARE @w_msg_text_3                           varchar(255)
+    DECLARE @w_severity_cd                          tinyint
+    DECLARE @w_fatal_error                          bit                 = 0         --char(01)
 
-    DECLARE @maxx                               char(06)
-    DECLARE @msg_id                             char(10)
-    DECLARE @cur_ea_assigned_to_code            char(01)
-    DECLARE @cur_ea_job_or_pos_id               char(10)
-    DECLARE @cur_ea_eff_date                    datetime
-    DECLARE @cur_ea_begin_date                  datetime
-    DECLARE @cur_ea_end_date                    datetime
-/*
-    DECLARE @cur_ea_work_tm_code                char(01)
-    DECLARE @cur_ea_standard_work_hrs           float
-    DECLARE @cur_ea_standard_work_pd_id         char(05)
-    DECLARE @cur_ea_salary_change_date          datetime
-    DECLARE @cur_ea_pd_salary_amt               money
-    DECLARE @cur_ea_hourly_pay_rate             float
-    DECLARE @cur_ea_annual_salary_amt           money
-    DECLARE @cur_ea_curr_code                   char(03)
-    DECLARE @cur_ea_pd_salary_tm_pd_id          char(05)
-    DECLARE @cur_ea_pay_basis_code              char(01)
-*/
-    DECLARE @cur_ea_user_amt_1                  float
-    DECLARE @cur_ea_user_amt_2                  float
-    DECLARE @cur_ea_user_code_1                 char(05)
-    DECLARE @cur_ea_user_code_2                 char(05)
-    DECLARE @cur_ea_user_date_1                 datetime
-    DECLARE @cur_ea_user_date_2                 datetime
-    DECLARE @cur_ea_user_ind_1                  char(01)
-    DECLARE @cur_ea_user_ind_2                  char(01)
-    DECLARE @cur_ea_user_monetary_amt_1         money
-    DECLARE @cur_ea_user_monetary_amt_2         money
-    DECLARE @cur_ea_user_monetary_curr_code     char(03)
-    DECLARE @cur_ea_user_text_1                 char(50)
-    DECLARE @cur_ea_user_text_2                 char(50)
+    DECLARE @maxx                                   char(06)
+    DECLARE @msg_id                                 char(10)
+    DECLARE @cur_ea_assigned_to_code                char(01)
+    DECLARE @cur_ea_job_or_pos_id                   char(10)
+    DECLARE @cur_ea_eff_date                        datetime
+    DECLARE @cur_ea_prior_eff_date                  datetime
+    DECLARE @cur_ea_begin_date                      datetime
+    DECLARE @cur_ea_end_date                        datetime
 
-    DECLARE @cur_ea_chgstamp                    smallint
-    DECLARE @cur_stat_emp_status_code           char(01)
-    DECLARE @cur_stat_status_change_date        datetime
-/*
-    DECLARE @w_eff_date                         datetime
-    DECLARE @w_tm_pd_annualizing_factor         float
-    DECLARE @w_tm_pd_hrs                        float
-	DECLARE @v_calc_fte							float
-    DECLARE @w_annual_salary_amt                money
-    DECLARE @w_pg_pay_frequency_code            char(05)
-    DECLARE @w_pg_tm_reporting_pd_code          char(01)
-*/
+    DECLARE @cur_ea_user_amt_1                      float
+    DECLARE @cur_ea_user_amt_2                      float
+    DECLARE @cur_ea_user_code_1                     char(05)
+    DECLARE @cur_ea_user_code_2                     char(05)
+    DECLARE @cur_ea_user_date_1                     datetime
+    DECLARE @cur_ea_user_date_2                     datetime
+    DECLARE @cur_ea_user_ind_1                      char(01)
+    DECLARE @cur_ea_user_ind_2                      char(01)
+    DECLARE @cur_ea_user_monetary_amt_1             money
+    DECLARE @cur_ea_user_monetary_amt_2             money
+    DECLARE @cur_ea_user_monetary_curr_code         char(03)
+    DECLARE @cur_ea_user_text_1                     char(50)
+    DECLARE @cur_ea_user_text_2                     char(50)
+
+    DECLARE @cur_ea_chgstamp                        smallint
+    DECLARE @cur_stat_emp_status_code               char(01)
+    DECLARE @cur_stat_status_change_date            datetime
+
 
     -- Error message descriptions for procedure usp_hsp_upd_hasg_reassign
-    DECLARE @w_error_number                     INT             = 0
-    DECLARE @w_em_msg                           char(50)
+    DECLARE @w_error_number                         int                 = 0
+    DECLARE @w_em_msg                               char(50)
 
-    DECLARE @w_hourly_pay_rate                      float           = 0.00
-    DECLARE @w_pd_salary_amt                        money           = 0.00
-    DECLARE @w_pd_salary_tm_pd_id                   char(05)        = 'MONTH'
-    DECLARE @w_annual_salary_amt                    money           = 0.00
-    DECLARE @w_pay_basis_code                       char(01)        = '9'
-    DECLARE @w_curr_code                            char(03)        = 'XCD'
-    DECLARE @w_work_tm_code                         char(01)        = 'F'
-    DECLARE @w_standard_daily_work_hrs              float           = 8
-    DECLARE @w_standard_work_hrs                    float           = 40
-    DECLARE @w_standard_work_pd_id                  char(05)        = 'WEEK'
-    DECLARE @w_overtime_status_code                 char(02)        = '99'
-    DECLARE @w_pay_on_reported_hrs_ind              char(01)        = 'N'
+    DECLARE @w_hourly_pay_rate                      float               = 0.00
+    DECLARE @w_pd_salary_amt                        money               = 0.00
+    DECLARE @w_pd_salary_tm_pd_id                   char(05)            = 'MONTH'
+    DECLARE @w_annual_salary_amt                    money               = 0.00
+    DECLARE @w_pay_basis_code                       char(01)            = '9'
+    DECLARE @w_curr_code                            char(03)            = 'XCD'
+    DECLARE @w_work_tm_code                         char(01)            = 'F'
+    DECLARE @w_standard_daily_work_hrs              float               = 8
+    DECLARE @w_standard_work_hrs                    float               = 40
+    DECLARE @w_standard_work_pd_id                  char(05)            = 'WEEK'
+    DECLARE @w_overtime_status_code                 char(02)            = '99'
+    DECLARE @w_pay_on_reported_hrs_ind              char(01)            = 'N'
     DECLARE @w_tm_pd_hrs                            float
     DECLARE @w_calc_fte							    float
 
     -- This section declares the interface values from Global HR
-    DECLARE @aud_id                                 int             = 0
-    DECLARE @emp_id                                 char(15)        = ''
+    DECLARE @aud_id                                 int                 = 0
+    DECLARE @emp_id                                 char(15)            = ''
     DECLARE @eff_date                               datetime
-    DECLARE @position_title                         char(50)        -- DBShrpn..emp_assignment.user_text_2
+    DECLARE @position_title                         char(50)            -- DBShrpn..emp_assignment.user_text_2
     DECLARE @pay_rate                               money
-    DECLARE @file_source                            char(50)        -- 'SS VENUS' or 'SS GANYMEDE'
-    DECLARE @job_or_pos_id                          char(10)        = @v_EMPTY_SPACE
+    DECLARE @file_source                            char(50)            -- 'SS VENUS' or 'SS GANYMEDE'
+    DECLARE @job_or_pos_id                          char(10)            = @v_EMPTY_SPACE
     DECLARE @annual_hrs_per_fte                     money
     DECLARE @annual_rate                            money
 
@@ -231,7 +210,7 @@ BEGIN
         SELECT  t.aud_id
              , t.emp_id
              , t.eff_date
-             , LEFT(t.position_title, 50) AS position_title
+             , t.position_title
              , t.annual_salary_amt
              , t.file_source
              , t.annual_hrs_per_fte
@@ -543,6 +522,7 @@ BEGIN
                 SELECT    @cur_ea_assigned_to_code              = ea.assigned_to_code
                         , @cur_ea_job_or_pos_id                 = ea.job_or_pos_id
                         , @cur_ea_eff_date                      = ea.eff_date
+                        , @cur_ea_prior_eff_date                = ea.prior_eff_date
                         , @cur_ea_begin_date                    = ea.begin_date
                         , @cur_ea_end_date                      = ea.end_date
                         /*

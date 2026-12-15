@@ -74,10 +74,7 @@ BEGIN
 
     DECLARE @v_step_position                            varchar(255)        = 'Begin Procedure'
     DECLARE @v_single_quote					            char(01)            = char(39)
-
     DECLARE @msg_id                                     char(10)
-    DECLARE @v_single_quote                             char(01)            = char(39)
-
     DECLARE @v_EVENT_ID_NEW_HIRE                        char(2)             = '01'
     DECLARE @v_EVENT_ID_SALARY_CHANGE                   char(2)             = '02'
     DECLARE @v_EVENT_ID_TRANSFER                        char(2)             = '03'
