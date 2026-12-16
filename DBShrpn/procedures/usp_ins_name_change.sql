@@ -58,7 +58,7 @@ GO
                                                         1) Disabled GOSL userdefined fields update
                                                         2) Updated bad error messages to include 'bypassing record' in the description for clarity
                 11/23/2026  CJP                         3) Added logic to enable dynamic logging
-
+                12/15/2026  CJP                         4) Added logic to summarize errors with record counts to table DBSpscb..psc_messages
 ************************************************************************************/
 
 CREATE PROCEDURE dbo.usp_ins_name_change
@@ -512,23 +512,22 @@ BYPASS_EMPLOYEE:
 
 
         ---------------------------------------------------------------------------
-        -- Add log entries that contain employee details
+        -- Summarize Errors with record counts
         ---------------------------------------------------------------------------
-        -- NOTE: log entries were created in validation section
-
         SET @v_step_position = 'Log Cursor'
 
         -- Loop through tbl_ghr_msg to populate error message log entry
         DECLARE crsrLog CURSOR FAST_FORWARD FOR
-        SELECT msg.msg_id
-            , msg.severity_cd
-            , ghr.msg_desc
-            , msg.msg_text_2
-            , msg.msg_text_3
-        FROM #tbl_ghr_msg ghr
-        JOIN DBSCOMMON.dbo.message_master msg ON
-            (ghr.msg_id = msg.msg_id)
-        WHERE (msg.msg_text_2 = 'Y')
+        SELECT msg_id
+             , 1 AS severity_cd
+             , msg_desc
+             , 'Count: ' + CONVERT(varchar, count(*)) AS msg_text_2
+             , '' AS msg_text_3
+        FROM DBShrpn.dbo.ghr_historical_message
+        WHERE (activity_date = @p_activity_date)
+          AND (event_id      = @v_EVENT_ID_NAME_CHANGE)
+        GROUP BY msg_id
+               , msg_desc
 
         OPEN crsrLog
 

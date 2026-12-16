@@ -66,6 +66,7 @@ GO
             09/01/2026  CJP                         9) Removed GOSL salary defaults
                                                     10) Updated bad error messages to include 'bypassing record' in the description for clarity
             11/23/2026  CJP                         11) Added logic to enable dynamic logging
+            12/15/2026  CJP                         12) Added logic to summarize errors with record counts to table DBSpscb..psc_messages
 
 ************************************************************************************/
 
@@ -289,6 +290,31 @@ BEGIN
 
 
     BEGIN TRY
+
+        ---------------------------------------------------------------------------
+        -- Log warning message U00000 -- < NEW HIRE SECTION (1) >
+        ---------------------------------------------------------------------------
+
+        SET @msg_id = 'U00000'
+        SET @v_step_position = 'Log ' + @msg_id
+
+        SELECT @w_msg_text    = msg_text
+            , @w_msg_text_2  = msg_text_2
+            , @w_msg_text_3  = msg_text_3
+            , @w_severity_cd = severity_cd
+        FROM DBSCOMMON.dbo.message_master
+        WHERE (msg_id = @msg_id)
+
+        EXEC DBSpscb.dbo.psp_ins_psc_putmsg_2
+            @userid   = @p_user_id
+            , @batch    = @p_batchname
+            , @qual     = @p_qualifier
+            , @msgno    = @msg_id
+            , @severity = @w_severity_cd
+            , @text     = @w_msg_text
+            , @text_2   = @w_msg_text_2
+            , @text_3   = @w_msg_text_3
+
 
         ---------------------------------------------------------------------------
         -- Log procedure parameter values
@@ -1470,29 +1496,7 @@ BYPASS_EMPLOYEE:
             COMMIT TRAN
 
 
-        ---------------------------------------------------------------------------
-        -- Log warning message U00000 -- < NEW HIRE SECTION (1) >
-        ---------------------------------------------------------------------------
 
-        SET @msg_id = 'U00000'
-        SET @v_step_position = 'Log ' + @msg_id
-
-        SELECT @w_msg_text    = msg_text
-            , @w_msg_text_2  = msg_text_2
-            , @w_msg_text_3  = msg_text_3
-            , @w_severity_cd = severity_cd
-        FROM DBSCOMMON.dbo.message_master
-        WHERE (msg_id = @msg_id)
-
-        EXEC DBSpscb.dbo.psp_ins_psc_putmsg_2
-            @userid   = @p_user_id
-            , @batch    = @p_batchname
-            , @qual     = @p_qualifier
-            , @msgno    = @msg_id
-            , @severity = @w_severity_cd
-            , @text     = @w_msg_text
-            , @text_2   = @w_msg_text_2
-            , @text_3   = @w_msg_text_3
 
 
         ---------------------------------------------------------------------------
@@ -1608,30 +1612,31 @@ BYPASS_EMPLOYEE:
 
 
         ---------------------------------------------------------------------------
-        -- Add log entries that contain employee details
+        -- Summarize Errors with record counts
         ---------------------------------------------------------------------------
         SET @v_step_position = 'Log Cursor'
 
         -- Loop through tbl_ghr_msg to populate error message log entry
         DECLARE crsrLog CURSOR FAST_FORWARD FOR
-        SELECT msg.msg_id
-            , msg.severity_cd
-            , ghr.msg_desc
-            , msg.msg_text_2
-            , msg.msg_text_3
-        FROM #tbl_ghr_msg ghr
-        JOIN DBSCOMMON.dbo.message_master msg ON
-            (ghr.msg_id = msg.msg_id)
-        WHERE (msg.msg_text_2 = 'Y')
+        SELECT msg_id
+             , 1 AS severity_cd
+             , msg_desc
+             , 'Count: ' + CONVERT(varchar, count(*)) AS msg_text_2
+             , '' AS msg_text_3
+        FROM DBShrpn.dbo.ghr_historical_message
+        WHERE (activity_date = @p_activity_date)
+          AND (event_id      = @v_EVENT_ID_NEW_HIRE)
+        GROUP BY msg_id
+               , msg_desc
 
         OPEN crsrLog
 
         FETCH crsrLog
         INTO @msg_id
-        , @w_severity_cd
-        , @w_msg_text
-        , @w_msg_text_2
-        , @w_msg_text_3
+           , @w_severity_cd
+           , @w_msg_text
+           , @w_msg_text_2
+           , @w_msg_text_3
 
 
         WHILE (@@FETCH_STATUS = 0)
@@ -1659,30 +1664,6 @@ BYPASS_EMPLOYEE:
 
         CLOSE crsrLog
         DEALLOCATE crsrLog
-
-
-        ---------------------------------------------------------------------------
-        -- Send notification of warning message U00011 -- Blank Line
-        ---------------------------------------------------------------------------
-        SET @msg_id = 'U00011'
-        SET @v_step_position = 'Log ' + @msg_id
-
-        SELECT @w_msg_text    = msg_text
-            , @w_msg_text_2  = msg_text_2
-            , @w_msg_text_3  = msg_text_3
-            , @w_severity_cd = severity_cd
-        FROM DBSCOMMON.dbo.message_master
-        WHERE (msg_id = @msg_id)
-
-        EXEC DBSpscb.dbo.psp_ins_psc_putmsg_2
-            @userid   = @p_user_id
-            , @batch    = @p_batchname
-            , @qual     = @p_qualifier
-            , @msgno    = @msg_id
-            , @severity = @w_severity_cd
-            , @text     = @w_msg_text
-            , @text_2   = @w_msg_text_2
-            , @text_3   = @w_msg_text_3
 
 
         ---------------------------------------------------------------------------
